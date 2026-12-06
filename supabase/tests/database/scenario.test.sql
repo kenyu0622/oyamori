@@ -100,11 +100,13 @@ select throws_ok(
       jsonb_build_object('member_id', :'me_id', 'amount', 3333),
       jsonb_build_object('member_id', :'ani_id', 'amount', 3333))),
   'sum of shares (9999) must equal amount (10000)', '負担額の合計が金額と合わなければ保存できない');
+-- 費用の日付は決めておく(既定の「今日」だと、7 の月のまとめの結果が実行する日で変わる)
 select public.create_expense(:'family_id', :'ane_id', 10000, 'split',
   jsonb_build_array(
     jsonb_build_object('member_id', :'ane_id', 'amount', 3334),
     jsonb_build_object('member_id', :'me_id', 'amount', 3333),
-    jsonb_build_object('member_id', :'ani_id', 'amount', 3333))) as exp1 \gset
+    jsonb_build_object('member_id', :'ani_id', 'amount', 3333)),
+  '2026-11-05') as exp1 \gset
 set local request.jwt.claim.sub = 'bbbbbbbb-0000-0000-0000-000000000000';
 select throws_ok(format($$select public.create_expense(%L, %L, 500, 'advance')$$, :'family_id', :'ane_id'),
   'payer must be yourself or a member without an account',
@@ -113,7 +115,8 @@ select throws_ok(format($$select public.create_expense(%L, %L, 500, 'advance')$$
 select public.create_expense(:'family_id', :'ani_id', 3000, 'split',
   jsonb_build_array(
     jsonb_build_object('member_id', :'ani_id', 'amount', 1500),
-    jsonb_build_object('member_id', :'me_id', 'amount', 1500))) as exp2 \gset
+    jsonb_build_object('member_id', :'me_id', 'amount', 1500)),
+  '2026-11-05') as exp2 \gset
 select is(
   (select string_agg(display_name || ':' || paid || '/' || share || '/' || balance, ',' order by display_name)
      from public.family_settlement(:'family_id')),
