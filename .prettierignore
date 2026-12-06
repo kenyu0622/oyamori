@@ -1,0 +1,14 @@
+.next/
+node_modules/
+package-lock.json
+supabase/.temp/
+playwright-report/
+test-results/
+coverage/
+next-env.d.ts
+# SQL は Prettier の対象外
+*.sql
+
+# 手で書いたドキュメントと Supabase CLI の生成物は、書式を変えない
+docs/
+supabase/config.jsonc
